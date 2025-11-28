@@ -1,0 +1,62 @@
+version: "3.8"
+
+services:
+  # PHP Apache Service
+  php-apache:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: luxeshop-php
+    ports:
+      - "80:80"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      - mysql
+    networks:
+      - luxeshop-network
+    environment:
+      - DB_HOST=mysql
+      - DB_NAME=luxeshop_db
+      - DB_USER=luxeshop_user
+      - DB_PASSWORD=luxeshop_password
+
+  # MySQL Database Service
+  mysql:
+    image: mysql:8.0
+    container_name: luxeshop-mysql
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: luxeshop_db
+      MYSQL_USER: luxeshop_user
+      MYSQL_PASSWORD: luxeshop_password
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - luxeshop-network
+
+  # phpMyAdmin Service
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: luxeshop-phpmyadmin
+    ports:
+      - "8080:80"
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: root_password
+    depends_on:
+      - mysql
+    networks:
+      - luxeshop-network
+
+networks:
+  luxeshop-network:
+    driver: bridge
+
+volumes:
+  mysql-data:
